@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME.INI — Play at the Highest Level</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ─────────────────────────────────────────
+       VARIABLES & RESET
+    ───────────────────────────────────────── */
+    :root {
+      --bg:       #060810;
+      --bg2:      #080d18;
+      --card:     #0d1428;
+      --cyan:     #00f5ff;
+      --pink:     #ff2d78;
+      --purple:   #9b30ff;
+      --white:    #e8eaf6;
+      --muted:    #6b7280;
+      --border:   rgba(0, 245, 255, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle scanline texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.025) 2px,
+        rgba(0, 0, 0, 0.025) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    img { display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ─────────────────────────────────────────
+       SCROLLBAR
+    ───────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan); }
+
+    /* ─────────────────────────────────────────
+       NAV
+    ───────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 4rem;
+      background: rgba(6, 8, 16, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo img {
+      height: 120px;
+      filter: drop-shadow(0 0 10px var(--cyan));
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.4rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-cta {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--cyan);
+      padding: 0.6rem 1.5rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s, box-shadow 0.2s;
+      display: inline-block;
+    }
+
+    .nav-cta:hover {
+      background: var(--pink);
+      box-shadow: 0 0 20px rgba(255, 45, 120, 0.5);
+    }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 9rem 4rem 5rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('img_reception.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.16) saturate(1.5);
+      z-index: 0;
+    }
+
+    .hero-beams {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-beams span {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1px;
+      animation: beamPulse 4s ease-in-out infinite;
+    }
+
+    .hero-beams span:nth-child(1) { left: 18%; background: linear-gradient(to bottom, transparent, var(--cyan), transparent); animation-delay: 0s; }
+    .hero-beams span:nth-child(2) { left: 36%; background: linear-gradient(to bottom, transparent, var(--pink), transparent); animation-delay: 1.2s; }
+    .hero-beams span:nth-child(3) { left: 62%; background: linear-gradient(to bottom, transparent, var(--purple), transparent); animation-delay: 2.4s; }
+    .hero-beams span:nth-child(4) { left: 82%; background: linear-gradient(to bottom, transparent, var(--cyan), transparent); animation-delay: 0.6s; }
+
+    @keyframes beamPulse {
+      0%, 100% { opacity: 0.05; }
+      50%       { opacity: 0.28; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 740px;
+    }
+
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 245, 255, 0.4);
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.6rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      line-height: 1.05;
+      color: var(--white);
+      animation: fadeUp 0.8s ease 0.15s both;
+    }
+
+    .hero-h1 .cyan { color: var(--cyan); text-shadow: 0 0 28px var(--cyan); }
+    .hero-h1 .pink { color: var(--pink); text-shadow: 0 0 28px var(--pink); }
+
+    .hero-long {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: rgba(232, 234, 246, 0.45);
+      letter-spacing: 0.08em;
+      line-height: 1.8;
+      margin-top: 1.2rem;
+      max-width: 520px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .hero-value {
+      margin-top: 1.4rem;
+      font-size: 0.98rem;
+      color: rgba(232, 234, 246, 0.72);
+      max-width: 480px;
+      animation: fadeUp 0.8s ease 0.45s both;
+    }
+
+    .hero-actions {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.6s both;
+    }
+
+    /* ─────────────────────────────────────────
+       BUTTONS
+    ───────────────────────────────────────── */
+    .btn-primary {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--cyan);
+      padding: 1rem 2.4rem;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.3);
+      transition: background 0.25s, box-shadow 0.25s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover {
+      background: var(--pink);
+      box-shadow: 0 0 36px rgba(255, 45, 120, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 245, 255, 0.5);
+      padding: 1rem 2rem;
+      transition: background 0.25s, box-shadow 0.25s;
+      display: inline-block;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 245, 255, 0.07);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.18);
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION BASE
+    ───────────────────────────────────────── */
+    section { padding: 6rem 4rem; }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      color: var(--white);
+      margin-bottom: 0.9rem;
+    }
+
+    .section-sub {
+      font-size: 0.95rem;
+      color: rgba(232, 234, 246, 0.48);
+      max-width: 500px;
+    }
+
+    /* ─────────────────────────────────────────
+       SERVICES
+    ───────────────────────────────────────── */
+    #services { background: var(--bg2); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      margin-top: 3rem;
+      border: 1px solid var(--border);
+    }
+
+    .service-card {
+      background: var(--card);
+      padding: 2rem 1.8rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--accent, var(--cyan));
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.3s;
+    }
+
+    .service-card:hover::before { transform: scaleY(1); }
+
+    .service-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 1.1rem;
+    }
+
+    .service-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 0.6rem;
+    }
+
+    .service-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─────────────────────────────────────────
+       GALLERY
+    ───────────────────────────────────────── */
+    #gallery {
+      padding: 0 4rem 4rem;
+      background: var(--bg);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 240px 240px;
+      gap: 6px;
+    }
+
+    .gallery-item { overflow: hidden; position: relative; }
+    .gallery-item.tall { grid-row: span 2; }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.68) saturate(1.3);
+      transition: filter 0.4s, transform 0.5s;
+    }
+
+    .gallery-item:hover img {
+      filter: brightness(0.88) saturate(1.6);
+      transform: scale(1.05);
+    }
+
+    .gallery-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(0, 245, 255, 0.12);
+      pointer-events: none;
+      transition: border-color 0.3s;
+    }
+
+    .gallery-item:hover::after { border-color: rgba(0, 245, 255, 0.45); }
+
+    /* ─────────────────────────────────────────
+       PRICING
+    ───────────────────────────────────────── */
+    #pricing { background: var(--bg2); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.4rem;
+      margin-top: 3rem;
+    }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2.2rem 2rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .price-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-4px);
+    }
+
+    .price-card.featured {
+      border-color: var(--cyan);
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.08), inset 0 0 28px rgba(0, 245, 255, 0.025);
+    }
+
+    .price-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--cyan);
+      padding: 0.2rem 0.7rem;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .price-plan {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .price-amount {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 2.2rem;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .price-unit {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .price-perks {
+      list-style: none;
+      font-size: 0.82rem;
+      color: rgba(232, 234, 246, 0.6);
+    }
+
+    .price-perks li {
+      padding: 0.3rem 0 0.3rem 1.2rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .price-perks li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+    }
+
+    /* ─────────────────────────────────────────
+       WHY CHOOSE US
+    ───────────────────────────────────────── */
+    #why { background: var(--bg); }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+
+    .trust-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .trust-item {
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+    }
+
+    .trust-num {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.6rem;
+      color: var(--cyan);
+      opacity: 0.22;
+      line-height: 1;
+      min-width: 2.4rem;
+    }
+
+    .trust-text h4 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .trust-text p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .trust-photo img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      filter: brightness(0.72) saturate(1.4);
+      border: 1px solid var(--border);
+    }
+
+    /* ─────────────────────────────────────────
+       ACTIVITIES
+    ───────────────────────────────────────── */
+    #activities { background: var(--bg2); }
+
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+      margin-top: 3rem;
+    }
+
+    .activity-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .activity-card:hover { border-color: var(--pink); }
+
+    .activity-bg-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 5rem;
+      font-weight: 900;
+      color: rgba(255, 45, 120, 0.05);
+      position: absolute;
+      top: 0.2rem;
+      right: 1rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .activity-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .activity-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─────────────────────────────────────────
+       LOCATION
+    ───────────────────────────────────────── */
+    #location { background: var(--bg); }
+
+    .location-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+
+    .location-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+    }
+
+    .loc-block h4 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.6rem;
+    }
+
+    .loc-block p {
+      font-size: 0.95rem;
+      color: rgba(232, 234, 246, 0.8);
+      line-height: 1.7;
+    }
+
+    .hours-grid { display: flex; flex-direction: column; }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hours-row .day {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .hours-row .time {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--cyan);
+    }
+
+    .map-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-block::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.6;
+    }
+
+    .map-pin-svg {
+      position: relative;
+      z-index: 1;
+      width: 36px;
+      filter: drop-shadow(0 0 12px var(--pink));
+      animation: pinBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pinBounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .map-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      color: var(--white);
+      text-align: center;
+      letter-spacing: 0.06em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─────────────────────────────────────────
+       VISIT CTA
+    ───────────────────────────────────────── */
+    #visit {
+      background: var(--bg2);
+      text-align: center;
+      padding: 7rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #visit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(0, 245, 255, 0.035) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .visit-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 1rem;
+    }
+
+    .visit-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      color: var(--white);
+      margin-bottom: 0.9rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .visit-sub {
+      font-size: 0.95rem;
+      color: rgba(232, 234, 246, 0.48);
+      margin-bottom: 2.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .visit-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: #030508;
+      border-top: 1px solid var(--border);
+      padding: 3.5rem 4rem 2rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-brand img {
+      height: 52px;
+      margin-bottom: 1.1rem;
+      filter: drop-shadow(0 0 7px var(--cyan));
+    }
+
+    .footer-brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 210px;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 1.2rem;
+    }
+
+    .social-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      background: var(--card);
+      transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .social-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.2);
+    }
+
+    .social-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .footer-col h5 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.2rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .footer-col li,
+    .footer-col li a {
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .footer-col li a:hover,
+    .footer-col li:hover { color: var(--white); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1.6rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(107, 114, 128, 0.55);
+    }
+
+    /* ─────────────────────────────────────────
+       SCROLL REVEAL
+    ───────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media (max-width: 960px) {
+      nav { padding: 0.8rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      #hero { padding: 7rem 1.5rem 4rem; }
+      #gallery { padding: 0 1.5rem 3rem; }
+      .why-grid, .location-wrap { grid-template-columns: 1fr; }
+      .activities-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-item.tall { grid-row: span 1; }
+      .gallery-item img { height: 200px; }
+    }
+
+    @media (max-width: 600px) {
+      .activities-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a class="nav-logo" href="#hero">
+      <img src="logo_game_ini.webp" alt="GAME.INI" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#activities">Events</a></li>
+      <li><a href="#location">Location</a></li>
+    </ul>
+    <a href="#visit" class="nav-cta">Visit Us</a>
+  </nav>
+
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-beams">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hero-content">
+      <span class="hero-tag"> Algiers Center — Est</span>
+      <h1 class="hero-h1">
+        Play at the<br />
+        <span class="cyan">Highest</span> <span class="pink">Level.</span>
+      </h1>
+      <p class="hero-long">
+        WHERE ELITE GAMERS COME TO COMPETE,<br />
+        CONNECT, AND CONQUER.
+      </p>
+      <p class="hero-value">
+        Algiers' most advanced gaming space — elite hardware, fiber speed,
+        tournament-grade setups, and an atmosphere built for serious players.
+      </p>
+      <div class="hero-actions">
+        <a href="#visit" class="btn-primary">Visit Us Today</a>
+        <a href="#services" class="btn-secondary">Explore Services</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── SERVICES ── -->
+  <section id="services">
+    <div class="reveal">
+      <p class="section-label"> Services</p>
+      <h2 class="section-title">Everything You Need to Dominate</h2>
+      <p class="section-sub">From solo sessions to squad battles — GAME.INI has you covered at every level.</p>
+    </div>
+
+    <div class="services-grid reveal">
+
+      <div class="service-card" style="--accent: var(--cyan)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="32" height="22" rx="2" stroke="#00f5ff" stroke-width="1.8"/>
+          <line x1="18" y1="26" x2="18" y2="32" stroke="#00f5ff" stroke-width="1.8"/>
+          <line x1="10" y1="32" x2="26" y2="32" stroke="#00f5ff" stroke-width="1.8"/>
+          <rect x="7" y="9" width="22" height="12" rx="1" fill="rgba(0,245,255,0.08)" stroke="#00f5ff" stroke-width="1"/>
+        </svg>
+        <div class="service-name">PC Stations</div>
+        <p class="service-desc">20 elite gaming rigs — RTX 4070+, 144Hz+ displays, mechanical keyboards. Built to perform, not compromise.</p>
+      </div>
+
+      <div class="service-card" style="--accent: var(--pink)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 14C6 11.8 7.8 10 10 10H26C28.2 10 30 11.8 30 14V20C30 24.4 26.4 28 22 28H14C9.6 28 6 24.4 6 20V14Z" stroke="#ff2d78" stroke-width="1.8"/>
+          <line x1="13" y1="16" x2="13" y2="20" stroke="#ff2d78" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="11" y1="18" x2="15" y2="18" stroke="#ff2d78" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="23" cy="17" r="1.2" fill="#ff2d78"/>
+          <circle cx="26" cy="19.5" r="1.2" fill="#ff2d78"/>
+          <circle cx="20" cy="19.5" r="1.2" fill="#ff2d78"/>
+        </svg>
+        <div class="service-name">Console Zone</div>
+        <p class="service-desc">PS5 and Xbox Series X stations with 4K screens and full game libraries. Pick up and play instantly.</p>
+      </div>
+
+      <div class="service-card" style="--accent: var(--purple)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 6H26V18C26 22.4 22.4 26 18 26C13.6 26 10 22.4 10 18V6Z" stroke="#9b30ff" stroke-width="1.8"/>
+          <path d="M10 10H6C6 13.3 8.2 16 11.2 16.8" stroke="#9b30ff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M26 10H30C30 13.3 27.8 16 24.8 16.8" stroke="#9b30ff" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="18" y1="26" x2="18" y2="31" stroke="#9b30ff" stroke-width="1.8"/>
+          <line x1="12" y1="31" x2="24" y2="31" stroke="#9b30ff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="service-name">Tournaments</div>
+        <p class="service-desc">Weekly and monthly competitions across popular titles. Real prizes, real rankings, and bragging rights.</p>
+      </div>
+
+      <div class="service-card" style="--accent: var(--cyan)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 26C4 26 8 18 18 18C28 18 32 26 32 26" stroke="#00f5ff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8 22C8 22 11.5 16 18 16C24.5 16 28 22 28 22" stroke="#00f5ff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M12 18C12 18 14.5 14 18 14C21.5 14 24 18 24 18" stroke="#00f5ff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="18" cy="28" r="2" fill="#00f5ff"/>
+        </svg>
+        <div class="service-name">Fiber Internet</div>
+        <p class="service-desc">Dedicated 1Gbps fiber line with gaming-optimized routing. Zero lag, zero shared bandwidth, zero excuses.</p>
+      </div>
+
+      <div class="service-card" style="--accent: var(--pink)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="10" width="22" height="16" rx="2" stroke="#ff2d78" stroke-width="1.8"/>
+          <path d="M25 16L33 12V24L25 20" stroke="#ff2d78" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="14" cy="18" r="3.5" stroke="#ff2d78" stroke-width="1.5"/>
+        </svg>
+        <div class="service-name">Streaming Setup</div>
+        <p class="service-desc">Dedicated stream stations with capture cards, ring lights, and green screen. Go live in full quality.</p>
+      </div>
+
+      <div class="service-card" style="--accent: var(--purple)">
+        <svg class="service-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 10H26L24 28H12L10 10Z" stroke="#9b30ff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M26 14H30C30 17.3 28 20 24.8 20.5" stroke="#9b30ff" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="8" y1="10" x2="28" y2="10" stroke="#9b30ff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="service-name">Snack Bar</div>
+        <p class="service-desc">Energy drinks, snacks, and quick bites available in-house. Fuel your sessions without leaving the arena.</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── GALLERY ── -->
+  <section id="gallery">
+    <div class="gallery-grid reveal">
+      <div class="gallery-item tall">
+        <img src="cyber1.jpg" alt="Gaming stations" />
+      </div>
+      <div class="gallery-item">
+        <img src="cyber2.jpg" alt="Arena interior" />
+      </div>
+      <div class="gallery-item">
+        <img src="cyber4.webp" alt="Neon decor" />
+      </div>
+      <div class="gallery-item">
+        <img src="cyber3.webp" alt="Reception area" />
+      </div>
+      <div class="gallery-item">
+        <img src="cyber5.webp" alt="Gaming atmosphere" />
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── PRICING ── -->
+  <section id="pricing">
+    <div class="reveal">
+      <p class="section-label">Pricing</p>
+      <h2 class="section-title">Flexible Plans for Every Gamer</h2>
+      <p class="section-sub">No subscription required. Pay for what you play — or go full member for maximum value.</p>
+    </div>
+
+    <div class="pricing-grid">
+
+      <div class="price-card reveal">
+        <div class="price-plan">Per Hour</div>
+        <div class="price-amount">250</div>
+        <div class="price-unit">DZD / hr</div>
+        <div class="price-divider"></div>
+        <ul class="price-perks">
+          <li>Any PC or console station</li>
+          <li>Full game library access</li>
+          <li>Headset included</li>
+        </ul>
+      </div>
+
+      <div class="price-card reveal">
+        <div class="price-plan">3-Hour Pack</div>
+        <div class="price-amount">650</div>
+        <div class="price-unit">DZD flat</div>
+        <div class="price-divider"></div>
+        <ul class="price-perks">
+          <li>Save 100 DZD vs hourly</li>
+          <li>Station reservation</li>
+          <li>One free drink included</li>
+        </ul>
+      </div>
+
+      <div class="price-card featured reveal">
+        <div class="price-badge">Best Value</div>
+        <div class="price-plan">Daily Pass — 8h</div>
+        <div class="price-amount">1,500</div>
+        <div class="price-unit">DZD / day</div>
+        <div class="price-divider"></div>
+        <ul class="price-perks">
+          <li>Full 8-hour access</li>
+          <li>Priority station booking</li>
+          <li>Snack bar discount</li>
+          <li>Locker access included</li>
+        </ul>
+      </div>
+
+      <div class="price-card reveal">
+        <div class="price-plan">Monthly Membership</div>
+        <div class="price-amount">8,000</div>
+        <div class="price-unit">DZD / month</div>
+        <div class="price-divider"></div>
+        <ul class="price-perks">
+          <li>Unlimited sessions</li>
+          <li>Tournament access included</li>
+          <li>10% off snack bar</li>
+          <li>Member-only events</li>
+          <li>Priority booking always</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── WHY CHOOSE US ── -->
+  <section id="why">
+    <div class="reveal">
+      <p class="section-label"> Why GAME.INI</p>
+      <h2 class="section-title">Built Different. Seriously.</h2>
+      <p class="section-sub">We did not just open a cybercafe. We engineered an arena.</p>
+    </div>
+
+    <div class="why-grid">
+      <div class="trust-list reveal">
+
+        <div class="trust-item">
+          <span class="trust-num">01</span>
+          <div class="trust-text">
+            <h4>Elite Hardware Only</h4>
+            <p>Every station runs RTX-class GPUs, 144Hz minimum displays, and zero throttling. Your home setup is probably jealous.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-num">02</span>
+          <div class="trust-text">
+            <h4>Dedicated 1Gbps Fiber</h4>
+            <p>Exclusive gaming-optimized internet. No shared bandwidth, no congestion — no excuses for your K/D ratio.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-num">03</span>
+          <div class="trust-text">
+            <h4>Real Community</h4>
+            <p>Tournaments, workshops, coaching sessions, and live events. This is where Algiers' gaming community meets and grows.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-num">04</span>
+          <div class="trust-text">
+            <h4>Atmosphere Matters</h4>
+            <p>Neon-lit arena design, acoustic treatment, premium seating. The vibe is part of the experience — not an afterthought.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-num">05</span>
+          <div class="trust-text">
+            <h4>Central Location</h4>
+            <p>Right in the heart of Algiers Center — easy to reach, impossible to miss. Open late every single night.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="trust-photo reveal">
+        <img src="cyber2.jpg" alt="GAME.INI Arena" />
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── ACTIVITIES & WORKSHOPS ── -->
+  <section id="activities">
+    <div class="reveal">
+      <p class="section-label">Events & Workshops</p>
+      <h2 class="section-title">Level Up Beyond the Game</h2>
+      <p class="section-sub">From competitive events to skill-building sessions — something is always happening at GAME.INI.</p>
+    </div>
+
+    <div class="activities-grid">
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">01</div>
+        <div class="activity-title">Weekly Tournaments</div>
+        <p class="activity-desc">Organized brackets across FC25, Valorant, Warzone, and more. Real prizes and real competition every week.</p>
+      </div>
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">02</div>
+        <div class="activity-title">Pro Player Workshops</div>
+        <p class="activity-desc">Strategy sessions, aim training clinics, and replay analysis led by experienced players. Improve fast.</p>
+      </div>
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">03</div>
+        <div class="activity-title">Content Creator Days</div>
+        <p class="activity-desc">Dedicated sessions for streamers with full streaming rigs, backdrops, and production support on-site.</p>
+      </div>
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">04</div>
+        <div class="activity-title">LAN Parties</div>
+        <p class="activity-desc">Private and open LAN events. Book the full arena for your squad — the classic experience, elevated.</p>
+      </div>
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">05</div>
+        <div class="activity-title">Group & Birthday Bookings</div>
+        <p class="activity-desc">Private party packages with reserved stations, custom setups, and catering coordination on request.</p>
+      </div>
+
+      <div class="activity-card reveal">
+        <div class="activity-bg-num">06</div>
+        <div class="activity-title">Esports Viewing Events</div>
+        <p class="activity-desc">Watch major finals live on the big screen alongside fellow fans. The crowd energy makes it something else.</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── LOCATION ── -->
+  <section id="location">
+    <div class="reveal">
+      <p class="section-label"> Find Us</p>
+      <h2 class="section-title">Algiers Center</h2>
+      <p class="section-sub">Right in the heart of the city. If you can reach downtown Algiers, you can reach GAME.INI.</p>
+    </div>
+
+    <div class="location-wrap">
+
+      <div class="location-detail reveal">
+
+        <div class="loc-block">
+          <h4>Address</h4>
+          <p>Rue Didouche Mourad<br />Algiers Center, 16000<br />Algiers, Algeria</p>
+        </div>
+
+        <div class="loc-block">
+          <h4>Opening Hours</h4>
+          <div class="hours-grid">
+            <div class="hours-row">
+              <span class="day">Monday – Thursday</span>
+              <span class="time">09:00 — 01:00</span>
+            </div>
+            <div class="hours-row">
+              <span class="day">Friday</span>
+              <span class="time">09:00 — 02:00</span>
+            </div>
+            <div class="hours-row">
+              <span class="day">Saturday</span>
+              <span class="time">10:00 — 02:00</span>
+            </div>
+            <div class="hours-row">
+              <span class="day">Sunday</span>
+              <span class="time">10:00 — 01:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-block">
+          <h4>Contact</h4>
+          <p>+213 60 78 66 31<br />contact@gameini.dz</p>
+        </div>
+
+      </div>
+
+      
+
+    </div>
+  </section>
+
+
+  <!-- ── VISIT CTA ── -->
+  <section id="visit">
+    <div class="reveal">
+      <p class="visit-eyebrow">// Ready to Play?</p>
+      <h2 class="visit-title">Come Visit Us Today</h2>
+      <p class="visit-sub">
+        No registration required. Walk in, plug in, dominate.<br />
+        Open every day from 9:00 AM to 1:00 AM.
+      </p>
+      <div class="visit-actions">
+        <a href="#location" class="btn-primary">Get Directions</a>
+        <a href="tel:+213000000000" class="btn-secondary">Call Now</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-top">
+
+      <div class="footer-brand">
+        <img src="logo_game_ini.webp" alt="GAME.INI" />
+        <p>Algiers' premier gaming arena. Built for elite players. Open to everyone.</p>
+        <div class="social-links">
+
+          <a class="social-btn" href="#" title="Instagram">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+
+          <a class="social-btn" href="#" title="TikTok">
+            <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+          </a>
+
+          <a class="social-btn" href="#" title="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+
+          <a class="social-btn" href="#" title="X">
+            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+
+          <a class="social-btn" href="#" title="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h5>Navigate</h5>
+        <ul>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#why">Why Us</a></li>
+          <li><a href="#activities">Events</a></li>
+          <li><a href="#location">Location</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h5>Hours</h5>
+        <ul>
+          <li>Mon – Thu: 9AM – 1AM</li>
+          <li>Friday: 9AM – 2AM</li>
+          <li>Saturday: 10AM – 2AM</li>
+          <li>Sunday: 10AM – 1AM</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          <li>+213 60 78 66 31</li>
+          <li>contact@gameini.dz</li>
+          <li>Rue Didouche Mourad</li>
+          <li>Algiers Center, 16000</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 GAME.INI — All rights reserved</span>
+      <span>PLAY.AT.THE.HIGHEST.LEVEL</span>
+    </div>
+  </footer>
+
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Stagger cards inside grids
+    document.querySelectorAll('.services-grid, .pricing-grid, .activities-grid').forEach(grid => {
+      grid.querySelectorAll('.reveal').forEach((card, i) => {
+        card.style.transitionDelay = (i * 0.09) + 's';
+      });
+    });
+  </script>
+
+</body>
+</html>
